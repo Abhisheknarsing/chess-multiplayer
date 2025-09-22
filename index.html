@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complete Chess Game</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+        }
+        .chess-piece {
+            font-size: 3rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <!-- Header -->
+    <header class="gradient-bg text-white py-12">
+        <div class="max-w-6xl mx-auto px-4 text-center">
+            <div class="chess-piece mb-4">♔ ♛ ♜ ♝ ♞ ♟</div>
+            <h1 class="text-5xl font-bold mb-4">Complete Chess Game</h1>
+            <p class="text-xl opacity-90">Master chess with AI opponents, lessons, and analysis tools</p>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="max-w-6xl mx-auto px-4 py-12">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            
+            <!-- Play vs AI -->
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
+                <div class="bg-blue-500 text-white p-6">
+                    <div class="text-4xl mb-2">🤖</div>
+                    <h3 class="text-xl font-bold">Play vs AI</h3>
+                </div>
+                <div class="p-6">
+                    <p class="text-gray-600 mb-4">Challenge our advanced AI opponent with multiple difficulty levels. Perfect for improving your game.</p>
+                    <div class="space-y-2 mb-4">
+                        <div class="flex items-center text-sm">
+                            <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                            Stockfish AI integration
+                        </div>
+                        <div class="flex items-center text-sm">
+                            <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                            Adjustable difficulty
+                        </div>
+                        <div class="flex items-center text-sm">
+                            <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                            Move suggestions
+                        </div>
+                    </div>
+                    <button onclick="window.location.href='game.html'" class="w-full bg-blue-500 text-white py-2 px-4 rounded-lg hover:bg-blue-600 transition">
+                        Start Game
+                    </button>
+                </div>
+            </div>
+
+            <!-- Learning Mode -->
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
+                <div class="bg-green-500 text-white p-6">
+                    <div class="text-4xl mb-2">📚</div>
+                    <h3 class="text-xl font-bold">Learning Mode</h3>
+                </div>
+                <div class="p-6">
+                    <p class="text-gray-600 mb-4">Interactive teaching game with real-time tips and move explanations to help you learn.</p>
+                    <div class="space-y-2 mb-4">
+                        <div class="flex items-center text-sm">
+                            <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                            Interactive tutorials
+                        </div>
+                        <div class="flex items-center text-sm">
+                            <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                            Move explanations
+                        </div>
+                        <div class="flex items-center text-sm">
+                            <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                            Strategic tips
+                        </div>
+                    </div>
+                    <button onclick="window.location.href='chess-teaching-game.html'" class="w-full bg-green-500 text-white py-2 px-4 rounded-lg hover:bg-green-600 transition">
+                        Start Learning
+                    </button>
+                </div>
+            </div>
+
+            <!-- Chess Puzzles -->
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
+                <div class="bg-purple-500 text-white p-6">
+                    <div class="text-4xl mb-2">🧩</div>
+                    <h3 class="text-xl font-bold">Chess Puzzles</h3>
+                </div>
+                <div class="p-6">
+                    <p class="text-gray-600 mb-4">Solve tactical puzzles to sharpen your chess skills and pattern recognition.</p>
+                    <div class="space-y-2 mb-4">
+                        <div class="flex items-center text-sm">
+                            <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                            Tactical puzzles
+                        </div>
+                        <div class="flex items-center text-sm">
+                            <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                            Multiple difficulty levels
+                        </div>
+                        <div class="flex items-center text-sm">
+                            <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                            Progress tracking
+                        </div>
+                    </div>
+                    <button onclick="window.location.href='puzzles.html'" class="w-full bg-purple-500 text-white py-2 px-4 rounded-lg hover:bg-purple-600 transition">
+                        Solve Puzzles
+                    </button>
+                </div>
+            </div>
+
+            <!-- Game Analysis -->
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
+                <div class="bg-orange-500 text-white p-6">
+                    <div class="text-4xl mb-2">📊</div>
+                    <h3 class="text-xl font-bold">Game Analysis</h3>
+                </div>
+                <div class="p-6">
+                    <p class="text-gray-600 mb-4">Analyze your games with computer evaluation and find your best and worst moves.</p>
+                    <div class="space-y-2 mb-4">
+                        <div class="flex items-center text-sm">
+                            <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                            Computer analysis
+                        </div>
+                        <div class="flex items-center text-sm">
+                            <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                            Move evaluation
+                        </div>
+                        <div class="flex items-center text-sm">
+                            <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                            Improvement suggestions
+                        </div>
+                    </div>
+                    <button onclick="window.location.href='analysis.html'" class="w-full bg-orange-500 text-white py-2 px-4 rounded-lg hover:bg-orange-600 transition">
+                        Analyze Games
+                    </button>
+                </div>
+            </div>
+
+            <!-- Two Player Mode -->
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
+                <div class="bg-red-500 text-white p-6">
+                    <div class="text-4xl mb-2">👥</div>
+                    <h3 class="text-xl font-bold">Two Player Mode</h3>
+                </div>
+                <div class="p-6">
+                    <p class="text-gray-600 mb-4">Play against a friend on the same device. Perfect for local matches and teaching.</p>
+                    <div class="space-y-2 mb-4">
+                        <div class="flex items-center text-sm">
+                            <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                            Local multiplayer
+                        </div>
+                        <div class="flex items-center text-sm">
+                            <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                            Move validation
+                        </div>
+                        <div class="flex items-center text-sm">
+                            <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                            Game saving
+                        </div>
+                    </div>
+                    <button onclick="window.location.href='two-player.html'" class="w-full bg-red-500 text-white py-2 px-4 rounded-lg hover:bg-red-600 transition">
+                        Play Local
+                    </button>
+                </div>
+            </div>
+
+            <!-- Settings & Preferences -->
+            <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
+                <div class="bg-gray-700 text-white p-6">
+                    <div class="text-4xl mb-2">⚙️</div>
+                    <h3 class="text-xl font-bold">Settings</h3>
+                </div>
+                <div class="p-6">
+                    <p class="text-gray-600 mb-4">Customize your chess experience with themes, sound settings, and game preferences.</p>
+                    <div class="space-y-2 mb-4">
+                        <div class="flex items-center text-sm">
+                            <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                            Board themes
+                        </div>
+                        <div class="flex items-center text-sm">
+                            <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                            Sound preferences
+                        </div>
+                        <div class="flex items-center text-sm">
+                            <span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                            Game settings
+                        </div>
+                    </div>
+                    <button onclick="window.location.href='settings.html'" class="w-full bg-gray-700 text-white py-2 px-4 rounded-lg hover:bg-gray-800 transition">
+                        Open Settings
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Section -->
+        <div class="mt-12 bg-white rounded-xl shadow-lg p-8">
+            <h2 class="text-2xl font-bold text-center mb-8 text-gray-800">Your Chess Statistics</h2>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-blue-500" id="gamesPlayed">0</div>
+                    <div class="text-gray-600">Games Played</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-green-500" id="gamesWon">0</div>
+                    <div class="text-gray-600">Games Won</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-purple-500" id="puzzlesSolved">0</div>
+                    <div class="text-gray-600">Puzzles Solved</div>
+                </div>
+                <div class="text-center">
+                    <div class="text-3xl font-bold text-orange-500" id="currentRating">1200</div>
+                    <div class="text-gray-600">Rating</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Recent Games -->
+        <div class="mt-8 bg-white rounded-xl shadow-lg p-8">
+            <h2 class="text-2xl font-bold mb-6 text-gray-800">Recent Games</h2>
+            <div id="recentGames" class="space-y-4">
+                <div class="text-gray-500 text-center py-8">
+                    No games played yet. Start your first game above!
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8 mt-12">
+        <div class="max-w-6xl mx-auto px-4 text-center">
+            <p>&copy; 2025 Complete Chess Game. Built with modern web technologies.</p>
+            <div class="mt-4 space-x-4">
+                <a href="#" class="text-gray-300 hover:text-white transition">About</a>
+                <a href="#" class="text-gray-300 hover:text-white transition">Help</a>
+                <a href="#" class="text-gray-300 hover:text-white transition">Contact</a>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Load and display user statistics
+        function loadStatistics() {
+            const stats = JSON.parse(localStorage.getItem('chessStats') || '{}');
+            
+            document.getElementById('gamesPlayed').textContent = stats.gamesPlayed || 0;
+            document.getElementById('gamesWon').textContent = stats.gamesWon || 0;
+            document.getElementById('puzzlesSolved').textContent = stats.puzzlesSolved || 0;
+            document.getElementById('currentRating').textContent = stats.currentRating || 1200;
+        }
+
+        // Load and display recent games
+        function loadRecentGames() {
+            const recentGames = JSON.parse(localStorage.getItem('recentGames') || '[]');
+            const container = document.getElementById('recentGames');
+            
+            if (recentGames.length === 0) {
+                return;
+            }
+            
+            container.innerHTML = '';
+            recentGames.slice(0, 5).forEach((game, index) => {
+                const gameElement = document.createElement('div');
+                gameElement.className = 'flex justify-between items-center p-4 bg-gray-50 rounded-lg';
+                gameElement.innerHTML = `
+                    <div>
+                        <div class="font-semibold">${game.opponent}</div>
+                        <div class="text-sm text-gray-600">${game.date}</div>
+                    </div>
+                    <div class="text-right">
+                        <div class="font-semibold ${game.result === 'won' ? 'text-green-500' : game.result === 'lost' ? 'text-red-500' : 'text-gray-500'}">
+                            ${game.result.toUpperCase()}
+                        </div>
+                        <div class="text-sm text-gray-600">${game.moves} moves</div>
+                    </div>
+                `;
+                container.appendChild(gameElement);
+            });
+        }
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', () => {
+            loadStatistics();
+            loadRecentGames();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chess vs AI</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+    <style>
+        .chess-square {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            margin: 0;
+            padding: 0;
+        }
+        .chess-square:hover {
+            transform: scale(1.05);
+        }
+        .selected {
+            box-shadow: inset 0 0 0 3px #3b82f6;
+        }
+        .valid-move {
+            background-color: #10b981 !important;
+            opacity: 0.8;
+        }
+        .last-move {
+            background-color: #fbbf24 !important;
+            opacity: 0.8;
+        }
+        .dark-square {
+            background-color: #b58863;
+        }
+        .light-square {
+            background-color: #f0d9b5;
+        }
+        .piece {
+            user-select: none;
+            font-size: 40px;
+            line-height: 1;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+        #chessBoard {
+            display: grid;
+            grid-template-columns: repeat(8, 60px);
+            grid-template-rows: repeat(8, 60px);
+            gap: 0;
+            border: 3px solid #8b4513;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen p-4">
+    <div class="max-w-6xl mx-auto">
+        <header class="text-center mb-6">
+            <h1 class="text-3xl font-bold text-gray-800">Chess vs AI</h1>
+            <button onclick="window.location.href='index.html'" class="mt-2 px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600">← Back to Menu</button>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <div id="gameStatus" class="text-lg font-semibold">White to move</div>
+                        <div class="flex gap-2">
+                            <button id="newGameBtn" class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">New Game</button>
+                            <button id="undoBtn" class="px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600">Undo</button>
+                        </div>
+                    </div>
+                    <div id="chessBoard" class="inline-block border-4 border-gray-800"></div>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <div class="bg-white rounded-lg shadow-lg p-4">
+                    <h3 class="text-lg font-semibold mb-3">AI Settings</h3>
+                    <div class="space-y-3">
+                        <div>
+                            <label class="block text-sm font-medium mb-1">Difficulty</label>
+                            <select id="difficulty" class="w-full px-3 py-2 border rounded">
+                                <option value="1">Beginner</option>
+                                <option value="2">Easy</option>
+                                <option value="3" selected>Medium</option>
+                                <option value="4">Hard</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-lg p-4">
+                    <h3 class="text-lg font-semibold mb-3">Move History</h3>
+                    <div id="moveHistory" class="max-h-48 overflow-y-auto text-sm"></div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-lg p-4">
+                    <h3 class="text-lg font-semibold mb-3">Game Stats</h3>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span>Moves:</span>
+                            <span id="moveCount">0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Material:</span>
+                            <span id="materialBalance">Equal</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class ChessGame {
+            constructor() {
+                this.game = new Chess();
+                this.boardElement = document.getElementById('chessBoard');
+                this.selectedSquare = null;
+                this.validMoves = [];
+                this.moveHistory = [];
+                this.isThinking = false;
+                
+                this.pieces = {
+                    'wK': '♔', 'wQ': '♕', 'wR': '♖', 'wB': '♗', 'wN': '♘', 'wP': '♙',
+                    'bK': '♚', 'bQ': '♛', 'bR': '♜', 'bB': '♝', 'bN': '♞', 'bP': '♟'
+                };
+                
+                this.pieceValues = { 'p': 1, 'n': 3, 'b': 3, 'r': 5, 'q': 9, 'k': 0 };
+                
+                this.initializeBoard();
+                this.attachEventListeners();
+                this.updateBoard();
+            }
+
+            initializeBoard() {
+                this.boardElement.innerHTML = '';
+                // Create board from rank 8 to rank 1 (top to bottom)
+                for (let row = 7; row >= 0; row--) {
+                    for (let col = 0; col < 8; col++) {
+                        const square = document.createElement('div');
+                        square.className = `chess-square ${(row + col) % 2 === 0 ? 'light-square' : 'dark-square'}`;
+                        // Correctly map square names: a8, b8... to a1, b1
+                        square.dataset.square = String.fromCharCode(97 + col) + (row + 1);
+                        square.addEventListener('click', (e) => this.handleSquareClick(e));
+                        this.boardElement.appendChild(square);
+                    }
+                }
+                // Remove inline styles - let CSS handle the grid
+            }
+
+            updateBoard() {
+                const squares = this.boardElement.children;
+                const board = this.game.board();
+
+                Array.from(squares).forEach(square => {
+                    square.innerHTML = '';
+                    square.classList.remove('selected', 'valid-move', 'last-move');
+                });
+
+                // Place pieces on the board correctly
+                for (let row = 0; row < 8; row++) {
+                    for (let col = 0; col < 8; col++) {
+                        const piece = board[row][col];
+                        if (piece) {
+                            const pieceElement = document.createElement('div');
+                            pieceElement.className = 'piece';
+                            const pieceSymbol = this.pieces[piece.color + piece.type.toUpperCase()];
+                            pieceElement.textContent = pieceSymbol;
+                            // board[0] = rank 8, board[7] = rank 1
+                            // Display index 0 = rank 8 (top), display index 63 = rank 1 (bottom)
+                            const squareIndex = row * 8 + col;
+                            if (squares[squareIndex]) {
+                                squares[squareIndex].appendChild(pieceElement);
+                            }
+                        }
+                    }
+                }
+
+                if (this.selectedSquare) {
+                    const index = this.getSquareIndex(this.selectedSquare);
+                    squares[index].classList.add('selected');
+                    
+                    this.validMoves.forEach(move => {
+                        if (move.from === this.selectedSquare) {
+                            const toIndex = this.getSquareIndex(move.to);
+                            squares[toIndex].classList.add('valid-move');
+                        }
+                    });
+                }
+
+                if (this.moveHistory.length > 0) {
+                    const lastMove = this.moveHistory[this.moveHistory.length - 1];
+                    const fromIndex = this.getSquareIndex(lastMove.from);
+                    const toIndex = this.getSquareIndex(lastMove.to);
+                    squares[fromIndex].classList.add('last-move');
+                    squares[toIndex].classList.add('last-move');
+                }
+
+                this.updateGameStatus();
+                this.updateMoveHistory();
+                this.updateMaterialBalance();
+            }
+
+            getSquareIndex(square) {
+                const col = square.charCodeAt(0) - 97; // a=0, b=1, ..., h=7
+                const row = parseInt(square[1]) - 1;   // 1=0, 2=1, ..., 8=7
+                // Convert chess notation to board display index
+                // rank 8 (row=7) -> display row 0, rank 1 (row=0) -> display row 7
+                const displayRow = 7 - row;
+                return displayRow * 8 + col;
+            }
+
+            handleSquareClick(event) {
+                if (this.isThinking || this.game.game_over()) return;
+                
+                const square = event.currentTarget.dataset.square;
+                const piece = this.game.get(square);
+
+                if (this.selectedSquare) {
+                    const move = this.validMoves.find(m => m.from === this.selectedSquare && m.to === square);
+                    if (move) {
+                        this.makeMove(move);
+                        return;
+                    }
+                }
+
+                if (piece && piece.color === this.game.turn() && this.game.turn() === 'w') {
+                    this.selectedSquare = square;
+                    this.validMoves = this.game.moves({ square: square, verbose: true });
+                } else {
+                    this.selectedSquare = null;
+                    this.validMoves = [];
+                }
+
+                this.updateBoard();
+            }
+
+            makeMove(move) {
+                const moveResult = this.game.move(move);
+                if (moveResult) {
+                    this.moveHistory.push(moveResult);
+                    this.selectedSquare = null;
+                    this.validMoves = [];
+                    this.updateBoard();
+
+                    if (this.game.game_over()) {
+                        this.handleGameEnd();
+                        return;
+                    }
+
+                    if (this.game.turn() === 'b') {
+                        setTimeout(() => this.makeAIMove(), 1000);
+                    }
+                }
+            }
+
+            async makeAIMove() {
+                if (this.isThinking) return;
+                this.isThinking = true;
+                
+                const difficulty = parseInt(document.getElementById('difficulty').value);
+                const bestMove = this.getBestMove(difficulty);
+                
+                if (bestMove) {
+                    this.makeMove(bestMove);
+                }
+                
+                this.isThinking = false;
+            }
+
+            getBestMove(depth) {
+                const moves = this.game.moves({ verbose: true });
+                if (moves.length === 0) return null;
+
+                let bestMove = moves[0];
+                let bestScore = -Infinity;
+
+                for (const move of moves) {
+                    this.game.move(move);
+                    const score = this.minimax(depth - 1, -Infinity, Infinity, false);
+                    this.game.undo();
+
+                    if (score > bestScore) {
+                        bestScore = score;
+                        bestMove = move;
+                    }
+                }
+
+                return bestMove;
+            }
+
+            minimax(depth, alpha, beta, maximizing) {
+                if (depth === 0 || this.game.game_over()) {
+                    return this.evaluatePosition();
+                }
+
+                const moves = this.game.moves({ verbose: true });
+
+                if (maximizing) {
+                    let maxEval = -Infinity;
+                    for (const move of moves) {
+                        this.game.move(move);
+                        const evaluation = this.minimax(depth - 1, alpha, beta, false);
+                        this.game.undo();
+                        maxEval = Math.max(maxEval, evaluation);
+                        alpha = Math.max(alpha, evaluation);
+                        if (beta <= alpha) break;
+                    }
+                    return maxEval;
+                } else {
+                    let minEval = Infinity;
+                    for (const move of moves) {
+                        this.game.move(move);
+                        const evaluation = this.minimax(depth - 1, alpha, beta, true);
+                        this.game.undo();
+                        minEval = Math.min(minEval, evaluation);
+                        beta = Math.min(beta, evaluation);
+                        if (beta <= alpha) break;
+                    }
+                    return minEval;
+                }
+            }
+
+            evaluatePosition() {
+                if (this.game.in_checkmate()) {
+                    return this.game.turn() === 'b' ? -1000 : 1000;
+                }
+                if (this.game.in_stalemate()) return 0;
+
+                let score = 0;
+                const board = this.game.board();
+
+                for (let row = 0; row < 8; row++) {
+                    for (let col = 0; col < 8; col++) {
+                        const piece = board[row][col];
+                        if (piece) {
+                            const value = this.pieceValues[piece.type];
+                            score += piece.color === 'b' ? value : -value;
+                        }
+                    }
+                }
+
+                return score;
+            }
+
+            updateGameStatus() {
+                const statusElement = document.getElementById('gameStatus');
+                let status = '';
+
+                if (this.game.in_checkmate()) {
+                    status = `Checkmate! ${this.game.turn() === 'w' ? 'Black' : 'White'} wins!`;
+                } else if (this.game.in_stalemate()) {
+                    status = 'Stalemate! Game is a draw.';
+                } else if (this.game.in_draw()) {
+                    status = 'Game is a draw.';
+                } else if (this.game.in_check()) {
+                    status = `${this.game.turn() === 'w' ? 'White' : 'Black'} is in check`;
+                } else {
+                    status = `${this.game.turn() === 'w' ? 'White' : 'Black'} to move`;
+                }
+
+                statusElement.textContent = status;
+            }
+
+            updateMoveHistory() {
+                const historyElement = document.getElementById('moveHistory');
+                historyElement.innerHTML = '';
+                
+                for (let i = 0; i < this.moveHistory.length; i += 2) {
+                    const moveNumber = Math.floor(i / 2) + 1;
+                    const whiteMove = this.moveHistory[i];
+                    const blackMove = this.moveHistory[i + 1];
+                    
+                    const moveElement = document.createElement('div');
+                    moveElement.className = 'flex justify-between py-1';
+                    moveElement.innerHTML = `
+                        <span class="w-8">${moveNumber}.</span>
+                        <span class="flex-1">${whiteMove ? whiteMove.san : ''}</span>
+                        <span class="flex-1">${blackMove ? blackMove.san : ''}</span>
+                    `;
+                    historyElement.appendChild(moveElement);
+                }
+                
+                historyElement.scrollTop = historyElement.scrollHeight;
+                document.getElementById('moveCount').textContent = this.moveHistory.length;
+            }
+
+            updateMaterialBalance() {
+                let whiteValue = 0, blackValue = 0;
+                const board = this.game.board();
+
+                for (let row = 0; row < 8; row++) {
+                    for (let col = 0; col < 8; col++) {
+                        const piece = board[row][col];
+                        if (piece && piece.type !== 'k') {
+                            const value = this.pieceValues[piece.type];
+                            if (piece.color === 'w') whiteValue += value;
+                            else blackValue += value;
+                        }
+                    }
+                }
+
+                const balance = whiteValue - blackValue;
+                const balanceElement = document.getElementById('materialBalance');
+                
+                if (balance > 0) {
+                    balanceElement.textContent = `White +${balance}`;
+                } else if (balance < 0) {
+                    balanceElement.textContent = `Black +${Math.abs(balance)}`;
+                } else {
+                    balanceElement.textContent = 'Equal';
+                }
+            }
+
+            handleGameEnd() {
+                let result = 'draw';
+                if (this.game.in_checkmate()) {
+                    result = this.game.turn() === 'w' ? 'lost' : 'won';
+                }
+                
+                // Save game result
+                const gameData = {
+                    opponent: 'AI',
+                    result: result,
+                    moves: this.moveHistory.length,
+                    date: new Date().toLocaleDateString()
+                };
+                
+                const recentGames = JSON.parse(localStorage.getItem('recentGames') || '[]');
+                recentGames.unshift(gameData);
+                localStorage.setItem('recentGames', JSON.stringify(recentGames.slice(0, 10)));
+                
+                const stats = JSON.parse(localStorage.getItem('chessStats') || '{}');
+                stats.gamesPlayed = (stats.gamesPlayed || 0) + 1;
+                if (result === 'won') stats.gamesWon = (stats.gamesWon || 0) + 1;
+                localStorage.setItem('chessStats', JSON.stringify(stats));
+            }
+
+            newGame() {
+                this.game = new Chess();
+                this.moveHistory = [];
+                this.selectedSquare = null;
+                this.validMoves = [];
+                this.updateBoard();
+            }
+
+            undoMove() {
+                if (this.moveHistory.length >= 2) {
+                    this.game.undo(); // Undo AI move
+                    this.game.undo(); // Undo player move
+                    this.moveHistory.splice(-2, 2);
+                    this.selectedSquare = null;
+                    this.validMoves = [];
+                    this.updateBoard();
+                }
+            }
+
+            attachEventListeners() {
+                document.getElementById('newGameBtn').addEventListener('click', () => this.newGame());
+                document.getElementById('undoBtn').addEventListener('click', () => this.undoMove());
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            new ChessGame();
+        });
+    </script>
+</body>
+</html>

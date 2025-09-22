@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Chess Puzzles</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+    <style>
+        .chess-square {
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            cursor: pointer;
+            border: none;
+            margin: 0;
+            padding: 0;
+        }
+        .selected {
+            box-shadow: inset 0 0 0 3px #3b82f6;
+        }
+        .valid-move {
+            background-color: #10b981 !important;
+            opacity: 0.8;
+        }
+        .dark-square {
+            background-color: #b58863;
+        }
+        .light-square {
+            background-color: #f0d9b5;
+        }
+        .piece {
+            user-select: none;
+            font-size: 30px;
+            line-height: 1;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.3);
+        }
+        .correct-move {
+            background-color: #10b981 !important;
+        }
+        .incorrect-move {
+            background-color: #ef4444 !important;
+        }
+        #chessBoard {
+            display: grid;
+            grid-template-columns: repeat(8, 50px);
+            grid-template-rows: repeat(8, 50px);
+            gap: 0;
+            border: 3px solid #8b4513;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen p-4">
+    <div class="max-w-6xl mx-auto">
+        <header class="text-center mb-6">
+            <h1 class="text-3xl font-bold text-gray-800">Chess Puzzles</h1>
+            <p class="text-gray-600">Solve tactical puzzles to improve your chess skills</p>
+            <button onclick="window.location.href='index.html'" class="mt-2 px-4 py-2 bg-gray-500 text-white rounded hover:bg-gray-600">← Back to Menu</button>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="lg:col-span-2">
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <div>
+                            <h2 id="puzzleTitle" class="text-lg font-semibold">Loading puzzle...</h2>
+                            <p id="puzzleDescription" class="text-sm text-gray-600"></p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button id="hintBtn" class="px-4 py-2 bg-yellow-500 text-white rounded hover:bg-yellow-600">Hint</button>
+                            <button id="nextPuzzleBtn" class="px-4 py-2 bg-blue-500 text-white rounded hover:bg-blue-600">Next</button>
+                        </div>
+                    </div>
+                    <div id="chessBoard" class="inline-block border-4 border-gray-800"></div>
+                </div>
+            </div>
+
+            <div class="space-y-4">
+                <div class="bg-white rounded-lg shadow-lg p-4">
+                    <h3 class="text-lg font-semibold mb-3">Puzzle Info</h3>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span>Difficulty:</span>
+                            <span id="puzzleDifficulty" class="font-medium">-</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Theme:</span>
+                            <span id="puzzleTheme" class="font-medium">-</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Moves to solve:</span>
+                            <span id="movesToSolve" class="font-medium">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-lg p-4">
+                    <h3 class="text-lg font-semibold mb-3">Progress</h3>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex justify-between">
+                            <span>Solved:</span>
+                            <span id="puzzlesSolved" class="font-medium text-green-600">0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Attempted:</span>
+                            <span id="puzzlesAttempted" class="font-medium">0</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span>Success Rate:</span>
+                            <span id="successRate" class="font-medium">0%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="hintPanel" class="bg-yellow-50 rounded-lg shadow-lg p-4 hidden">
+                    <h3 class="text-lg font-semibold mb-3 text-yellow-800">Hint</h3>
+                    <p id="hintText" class="text-sm text-yellow-700"></p>
+                </div>
+
+                <div id="solutionPanel" class="bg-green-50 rounded-lg shadow-lg p-4 hidden">
+                    <h3 class="text-lg font-semibold mb-3 text-green-800">Well Done!</h3>
+                    <p id="solutionText" class="text-sm text-green-700 mb-3"></p>
+                    <button id="continueBtn" class="w-full px-3 py-2 bg-green-500 text-white rounded hover:bg-green-600">Continue</button>
+                </div>
+
+                <div id="failPanel" class="bg-red-50 rounded-lg shadow-lg p-4 hidden">
+                    <h3 class="text-lg font-semibold mb-3 text-red-800">Not Quite</h3>
+                    <p id="failText" class="text-sm text-red-700 mb-3">That's not the best move. Try again!</p>
+                    <button id="tryAgainBtn" class="w-full px-3 py-2 bg-red-500 text-white rounded hover:bg-red-600">Try Again</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        class ChessPuzzles {
+            constructor() {
+                this.game = new Chess();
+                this.boardElement = document.getElementById('chessBoard');
+                this.selectedSquare = null;
+                this.validMoves = [];
+                this.currentPuzzle = null;
+                this.currentMoveIndex = 0;
+                this.puzzlesSolved = parseInt(localStorage.getItem('puzzlesSolved') || '0');
+                this.puzzlesAttempted = parseInt(localStorage.getItem('puzzlesAttempted') || '0');
+                
+                this.pieces = {
+                    'wK': '♔', 'wQ': '♕', 'wR': '♖', 'wB': '♗', 'wN': '♘', 'wP': '♙',
+                    'bK': '♚', 'bQ': '♛', 'bR': '♜', 'bB': '♝', 'bN': '♞', 'bP': '♟'
+                };
+                
+                this.puzzles = [
+                    {
+                        title: "Checkmate in 1",
+                        description: "White to move and checkmate",
+                        fen: "rnbqkb1r/pppp1ppp/5n2/4p3/2B1P3/8/PPPP1PPP/RNBQK1NR w KQkq - 4 4",
+                        solution: ["Qh5"],
+                        difficulty: "Beginner",
+                        theme: "Checkmate",
+                        hint: "Look for a move that attacks the king and cannot be blocked or escaped."
+                    },
+                    {
+                        title: "Fork Tactic",
+                        description: "White to move and win material",
+                        fen: "r1bqkb1r/pppp1ppp/2n2n2/1B2p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",
+                        solution: ["Nd4"],
+                        difficulty: "Beginner",
+                        theme: "Fork",
+                        hint: "Move your knight to attack two pieces at once."
+                    },
+                    {
+                        title: "Pin Attack",
+                        description: "Black to move and win the queen",
+                        fen: "r1bqk2r/pppp1ppp/2n2n2/2b1p3/2B1P3/3P1N2/PPP2PPP/RNBQK2R b KQkq - 0 5",
+                        solution: ["Bg4"],
+                        difficulty: "Intermediate",
+                        theme: "Pin",
+                        hint: "Pin the knight to the queen with your bishop."
+                    },
+                    {
+                        title: "Back Rank Mate",
+                        description: "White to move and checkmate",
+                        fen: "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1",
+                        solution: ["Ra8"],
+                        difficulty: "Intermediate",
+                        theme: "Back Rank",
+                        hint: "The enemy king is trapped on the back rank. How can you exploit this?"
+                    },
+                    {
+                        title: "Discovered Attack",
+                        description: "White to move and win material",
+                        fen: "r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/2N2N2/PPPP1PPP/R1BQK2R w KQkq - 4 4",
+                        solution: ["Nd5"],
+                        difficulty: "Advanced",
+                        theme: "Discovered Attack",
+                        hint: "Move the knight to reveal an attack from another piece."
+                    }
+                ];
+                
+                this.initializeBoard();
+                this.attachEventListeners();
+                this.loadPuzzle(0);
+                this.updateProgress();
+            }
+
+            initializeBoard() {
+                this.boardElement.innerHTML = '';
+                for (let row = 7; row >= 0; row--) {
+                    for (let col = 0; col < 8; col++) {
+                        const square = document.createElement('div');
+                        square.className = `chess-square ${(row + col) % 2 === 0 ? 'light-square' : 'dark-square'}`;
+                        square.dataset.square = String.fromCharCode(97 + col) + (row + 1);
+                        square.addEventListener('click', (e) => this.handleSquareClick(e));
+                        this.boardElement.appendChild(square);
+                    }
+                }
+                this.boardElement.style.display = 'grid';
+                this.boardElement.style.gridTemplateColumns = 'repeat(8, 50px)';
+                this.boardElement.style.gridTemplateRows = 'repeat(8, 50px)';
+                this.boardElement.style.gap = '0';
+            }
+
+            loadPuzzle(index) {
+                if (index >= this.puzzles.length) index = 0;
+                
+                this.currentPuzzle = this.puzzles[index];
+                this.currentMoveIndex = 0;
+                this.game.load(this.currentPuzzle.fen);
+                
+                document.getElementById('puzzleTitle').textContent = this.currentPuzzle.title;
+                document.getElementById('puzzleDescription').textContent = this.currentPuzzle.description;
+                document.getElementById('puzzleDifficulty').textContent = this.currentPuzzle.difficulty;
+                document.getElementById('puzzleTheme').textContent = this.currentPuzzle.theme;
+                document.getElementById('movesToSolve').textContent = this.currentPuzzle.solution.length.toString();
+                
+                // Hide panels
+                document.getElementById('hintPanel').classList.add('hidden');
+                document.getElementById('solutionPanel').classList.add('hidden');
+                document.getElementById('failPanel').classList.add('hidden');
+                
+                this.selectedSquare = null;
+                this.validMoves = [];
+                this.updateBoard();
+            }
+
+            updateBoard() {
+                const squares = this.boardElement.children;
+                const board = this.game.board();
+
+                Array.from(squares).forEach(square => {
+                    square.innerHTML = '';
+                    square.classList.remove('selected', 'valid-move', 'correct-move', 'incorrect-move');
+                });
+
+                // Place pieces on the board correctly
+                for (let row = 0; row < 8; row++) {
+                    for (let col = 0; col < 8; col++) {
+                        const piece = board[row][col];
+                        if (piece) {
+                            const pieceElement = document.createElement('div');
+                            pieceElement.className = 'piece';
+                            pieceElement.textContent = this.pieces[piece.color + piece.type.toUpperCase()];
+                            // board[0] = rank 8, board[7] = rank 1
+                            const squareIndex = row * 8 + col;
+                            if (squares[squareIndex]) {
+                                squares[squareIndex].appendChild(pieceElement);
+                            }
+                        }
+                    }
+                }
+
+                if (this.selectedSquare) {
+                    const index = this.getSquareIndex(this.selectedSquare);
+                    squares[index].classList.add('selected');
+                    
+                    this.validMoves.forEach(move => {
+                        if (move.from === this.selectedSquare) {
+                            const toIndex = this.getSquareIndex(move.to);
+                            squares[toIndex].classList.add('valid-move');
+                        }
+                    });
+                }
+            }
+
+            getSquareIndex(square) {
+                const col = square.charCodeAt(0) - 97; // a=0, b=1, ..., h=7
+                const row = parseInt(square[1]) - 1;   // 1=0, 2=1, ..., 8=7
+                // Convert chess notation to board display index
+                const displayRow = 7 - row;
+                return displayRow * 8 + col;
+            }
+
+            handleSquareClick(event) {
+                const square = event.currentTarget.dataset.square;
+                const piece = this.game.get(square);
+
+                if (this.selectedSquare) {
+                    const move = this.validMoves.find(m => m.from === this.selectedSquare && m.to === square);
+                    if (move) {
+                        this.attemptMove(move);
+                        return;
+                    }
+                }
+
+                if (piece && piece.color === this.game.turn()) {
+                    this.selectedSquare = square;
+                    this.validMoves = this.game.moves({ square: square, verbose: true });
+                } else {
+                    this.selectedSquare = null;
+                    this.validMoves = [];
+                }
+
+                this.updateBoard();
+            }
+
+            attemptMove(move) {
+                const expectedMove = this.currentPuzzle.solution[this.currentMoveIndex];
+                const moveNotation = move.san;
+                
+                if (moveNotation === expectedMove) {
+                    // Correct move
+                    this.game.move(move);
+                    this.highlightMove(move, 'correct');
+                    this.currentMoveIndex++;
+                    
+                    if (this.currentMoveIndex >= this.currentPuzzle.solution.length) {
+                        // Puzzle solved!
+                        this.solvePuzzle();
+                    } else {
+                        // Continue to next move
+                        setTimeout(() => {
+                            this.selectedSquare = null;
+                            this.validMoves = [];
+                            this.updateBoard();
+                        }, 1000);
+                    }
+                } else {
+                    // Incorrect move
+                    this.highlightMove(move, 'incorrect');
+                    this.showFailPanel();
+                    this.puzzlesAttempted++;
+                    this.updateProgress();
+                    this.saveProgress();
+                }
+            }
+
+            highlightMove(move, type) {
+                const squares = this.boardElement.children;
+                const fromIndex = this.getSquareIndex(move.from);
+                const toIndex = this.getSquareIndex(move.to);
+                
+                squares[fromIndex].classList.add(type === 'correct' ? 'correct-move' : 'incorrect-move');
+                squares[toIndex].classList.add(type === 'correct' ? 'correct-move' : 'incorrect-move');
+            }
+
+            solvePuzzle() {
+                document.getElementById('solutionPanel').classList.remove('hidden');
+                document.getElementById('solutionText').textContent = 
+                    `Great job! You solved this ${this.currentPuzzle.theme.toLowerCase()} puzzle.`;
+                
+                this.puzzlesSolved++;
+                this.puzzlesAttempted++;
+                this.updateProgress();
+                this.saveProgress();
+            }
+
+            showFailPanel() {
+                document.getElementById('failPanel').classList.remove('hidden');
+            }
+
+            showHint() {
+                document.getElementById('hintPanel').classList.remove('hidden');
+                document.getElementById('hintText').textContent = this.currentPuzzle.hint;
+            }
+
+            nextPuzzle() {
+                const currentIndex = this.puzzles.indexOf(this.currentPuzzle);
+                this.loadPuzzle((currentIndex + 1) % this.puzzles.length);
+            }
+
+            updateProgress() {
+                document.getElementById('puzzlesSolved').textContent = this.puzzlesSolved.toString();
+                document.getElementById('puzzlesAttempted').textContent = this.puzzlesAttempted.toString();
+                
+                const successRate = this.puzzlesAttempted > 0 ? 
+                    Math.round((this.puzzlesSolved / this.puzzlesAttempted) * 100) : 0;
+                document.getElementById('successRate').textContent = successRate + '%';
+            }
+
+            saveProgress() {
+                localStorage.setItem('puzzlesSolved', this.puzzlesSolved.toString());
+                localStorage.setItem('puzzlesAttempted', this.puzzlesAttempted.toString());
+                
+                // Update global stats
+                const stats = JSON.parse(localStorage.getItem('chessStats') || '{}');
+                stats.puzzlesSolved = this.puzzlesSolved;
+                localStorage.setItem('chessStats', JSON.stringify(stats));
+            }
+
+            attachEventListeners() {
+                document.getElementById('hintBtn').addEventListener('click', () => this.showHint());
+                document.getElementById('nextPuzzleBtn').addEventListener('click', () => this.nextPuzzle());
+                document.getElementById('continueBtn').addEventListener('click', () => this.nextPuzzle());
+                document.getElementById('tryAgainBtn').addEventListener('click', () => {
+                    this.loadPuzzle(this.puzzles.indexOf(this.currentPuzzle));
+                });
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            new ChessPuzzles();
+        });
+    </script>
+</body>
+</html>
